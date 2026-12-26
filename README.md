@@ -1,10 +1,17 @@
 # マンボウの3Dモデル
 
-Codex(AIエージェント)に制作させたマンボウの3Dモデルです。ブラウザー上で泳ぐ姿を眺めたり、口や鰓を個別に動かしたりできるやつです。
-
-https://github.com/user-attachments/assets/6d0c8306-9bf2-42ac-b4dc-75eb9269f08b
+Codex(AIエージェント)に制作させたマンボウの3Dモデルです。
+Astra6.3でリニューアルしました。
 
 **[マンボウの3Dモデルデモ](https://senu3.github.io/moramora-model/)**
+
+ブラウザー上で泳ぐ姿を眺められます。
+
+https://github.com/user-attachments/assets/02abb565-a017-4650-b290-deaeff8523eb
+
+* リニューアル前  
+
+https://github.com/user-attachments/assets/6d0c8306-9bf2-42ac-b4dc-75eb9269f08b
 
 **[マンボウの3Dモデル](https://github.com/senu3/moramora-model/blob/main/blender/sunfish_game.blend)**
 
