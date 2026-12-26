@@ -25,11 +25,15 @@ const lightPattern = /* glsl */ `
     float exposureUp = smoothstep(-0.38, 0.82, n.y);
     float depthFade = smoothstep(-0.95, 0.55, waterPosition.y);
     vec2 uv = (waterPosition.xz + waterPosition.y * vec2(0.42, -0.24)) * 0.52;
-    vec2 a = texture2D(waves, uv + waveTime * vec2(0.018, -0.011)).rg - 0.5;
-    vec2 b = texture2D(waves, uv.yx * 0.78 + 0.14 * a + waveTime * vec2(-0.009, 0.014)).rg - 0.5;
+    // A broad swell bends two crossing wave trains.
+    vec2 swell = texture2D(waves, uv * 0.42 + waveTime * vec2(0.031, 0.022)).rg - 0.5;
+    uv += 0.16 * swell;
+    vec2 a = texture2D(waves, uv + waveTime * vec2(0.072, -0.036)).rg - 0.5;
+    vec2 b = texture2D(waves, uv.yx * 0.83 + 0.10 * a + waveTime * vec2(0.043, 0.019)).rg - 0.5;
     vec2 d = abs(a + 0.82 * b);
-    vec2 lines = 1.0 - smoothstep(vec2(0.0), vec2(0.125), d);
-    float light = (lines.x + lines.y) * exposureUp * depthFade;
+    vec2 lines = 1.0 - smoothstep(vec2(0.0), vec2(0.105) + 0.5 * fwidth(d), d);
+    float focus = 1.12 + 0.76 * swell.x;
+    float light = (lines.x + lines.y + 0.45 * lines.x * lines.y) * focus * exposureUp * depthFade;
     reflectedLight.directDiffuse += diffuseColor.rgb * vec3(0.36, 0.73, 0.82) * light;
   }
 `;
