@@ -1,3 +1,4 @@
+import { setupEnvironment } from './water.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -87,12 +88,13 @@ function setupCamera(renderer) {
   return { move, update };
 }
 
-function setupPlayback(model, view) {
+function setupPlayback(model, view, environment) {
   const mixer = new THREE.AnimationMixer(model.scene);
   const clip = model.animations[0];
   mixer.clipAction(clip).play();
   const timeline = $('#time'), speed = $('#speed'), play = $('#play');
   timeline.max = clip.duration;
+  let loopOffset = 0; // Keep the light continuous across swim loops.
   let time = 0, last = null, playing = true;
   const parts = Object.entries({mouth:'Mouth_Open', gill:'Gill_Open', bulge:'Gill_Bulge'}).map(([id, key]) => {
     const input = $('#' + id), output = $('output[for="' + id + '"]');
@@ -116,6 +118,7 @@ function setupPlayback(model, view) {
     }
   }
   function sample(seconds) {
+    environment.update(loopOffset + seconds);
     time = seconds;
     mixer.setTime(Math.min(time, clip.duration - 1e-6));
     timeline.value = time;
@@ -147,6 +150,8 @@ function setupPlayback(model, view) {
   $('#reset').onclick = () => {
     $('details').open = false;
     speed.value = '1';
+    environment.reset();
+    loopOffset = 0;
     view.move('oblique');
     setPlaying(true);
     sample(0);
@@ -155,7 +160,11 @@ function setupPlayback(model, view) {
   sample(0);
   return now => {
     if (!playing || document.hidden) return;
-    if (last !== null) sample((time + (now - last) * speed.value / 1000) % clip.duration);
+    if (last !== null) {
+      const next = time + (now - last) * speed.value / 1000;
+      loopOffset += next - next % clip.duration;
+      sample(next % clip.duration);
+    }
     last = now;
   };
 }
@@ -166,11 +175,6 @@ async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   stage.append(renderer.domElement);
   const view = setupCamera(renderer);
-  const key = new THREE.DirectionalLight(0xfff5e8, 2.4);
-  key.position.set(4,5,4);
-  const fill = new THREE.DirectionalLight(0xdce8ff, .7);
-  fill.position.set(-4,1,-2);
-  scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x8a8170, 2), key, fill);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const model = await loader.loadAsync(modelUrl, event => {
     if (!event.total) return;
@@ -178,7 +182,8 @@ async function start() {
     if (event.loaded === event.total) $('#loading p').textContent = '表示を準備中…';
   });
   scene.add(model.scene);
-  const advance = setupPlayback(model, view);
+  const environment = setupEnvironment(scene, model.scene, $('#environment'));
+  const advance = setupPlayback(model, view, environment);
   const visibility = $('#visibility');
   visibility.onclick = () => {
     const hidden = document.body.classList.toggle('clean');

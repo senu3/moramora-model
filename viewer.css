@@ -89,3 +89,15 @@ body:not(.ready) :is(aside,footer,#reset,#visibility), .clean :is(aside,footer,h
   details { margin-top: 8px }
   summary { padding-top: 6px }
 }
+
+body.water {
+  background: radial-gradient(ellipse 85% 98% at 40% -12%, #56b7bd, transparent 75%),
+              linear-gradient(#146680, #064566 50%, #021629);
+}
+#environment { margin-left: auto; margin-right: 10px; background: #0b202dc9; border-radius: 22px; height: 44px; font-size: 13px }
+#environment option { background: #102d38 }
+body:not(.ready) #environment { display: none }
+@media (max-width: 460px) {
+  h1 i { display: none }
+  #environment { padding: 0 4px; margin-right: 6px }
+}

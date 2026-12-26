@@ -8,9 +8,13 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./viewer.css">
 </head>
-<body>
+<body class="water">
   <header>
     <h1>マンボウ <i lang="la">Mola mola</i></h1>
+    <select id="environment" aria-label="照明環境">
+      <option value="water">水中</option>
+      <option value="studio">スタジオ</option>
+    </select>
     <button id="reset" title="視点・再生・部位を初期状態に戻す" aria-label="すべてリセット">
       <svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
       <span>リセット</span>
